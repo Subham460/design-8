@@ -230,10 +230,11 @@ for the poster/preview generator and the QA harness.
 
 ## QA
 
-The local harness lives in `qa/run_qa.py` (with `qa/package.json` for axe-core). It was run against
-the built site at `http://127.0.0.1:4173` and then again against the deployed GitHub Pages URL.
+The harness lives in `qa/run_qa.py` (with `qa/package.json` for axe-core). It was run against
+the built site at `http://127.0.0.1:4173` and then again against the deployed GitHub Pages URL
+(`QA_BASE=https://subham460.github.io/design-8`).
 
-**Latest local run: 354 / 354 checks passed.** Coverage:
+**Latest local run: 354 / 354 checks passed. Latest run against the live GitHub Pages site (`https://subham460.github.io/design-8`): 354 / 354 checks passed.** Coverage:
 
 - **Layout & runtime sweep** — 6 pages × 10 viewports (1440×900, 1280×800, 1024×768, 961×800,
   820×1180, 768×1024, 600×900, 390×844, 360×780, 320×680): status 200, no console errors, no page

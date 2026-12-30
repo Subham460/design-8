@@ -9,6 +9,8 @@ import pymupdf
 BASE = os.environ.get('QA_BASE', 'http://127.0.0.1:4173').rstrip('/')
 AXE_PATH = Path(__file__).resolve().parent / 'node_modules/axe-core/axe.min.js'
 AXE = AXE_PATH.read_text(encoding='utf-8')
+HOST = urlparse(BASE).netloc
+ORIGIN = urlparse(BASE).scheme + '://' + HOST
 PAGES = ['/pharmacy/', '/hi/pharmacy/', '/poster/', '/hi/poster/', '/order/', '/hi/order/']
 WIDTHS = [(1440, 900), (1280, 800), (1024, 768), (961, 800), (820, 1180), (768, 1024), (600, 900), (390, 844), (360, 780), (320, 680)]
 
@@ -432,7 +434,7 @@ async def asset_audit(browser):
             u = urlparse(href)
             if u.scheme in ('mailto', 'tel'):
                 continue
-            if u.netloc and u.netloc != '127.0.0.1:4173':
+            if u.netloc and u.netloc != HOST:
                 if 'subham460.github.io' not in u.netloc:
                     external.add(href)
                 continue
@@ -440,17 +442,17 @@ async def asset_audit(browser):
             if clean in seen:
                 continue
             seen.add(clean)
-            r = await page.request.get(BASE + u.path)
+            r = await page.request.get(ORIGIN + u.path)
             if r.status != 200:
                 bad.append(f'{r.status} {clean}')
                 continue
             if u.fragment:
-                await page.goto(BASE + u.path, wait_until='load')
+                await page.goto(ORIGIN + u.path, wait_until='load')
                 exists = await page.evaluate('(id) => !!document.getElementById(id)', u.fragment)
                 if not exists:
                     bad.append(f'missing-anchor {clean}')
     # external asset check: canonical/og links are expected; flag any third-party resource requests
-    third_party = [e for e in external if not (e.startswith('https://subham460.github.io/') or e.startswith('https://wa.me/'))]
+    third_party = [e for e in external if not (e.startswith(f'https://{HOST}/') or e.startswith('https://wa.me/'))]
     rec(not bad, 'all internal links, assets and anchors return 200', bad[:8])
     rec(not third_party, 'no third-party assets (only canonical + WhatsApp contact link)', third_party[:8])
     print('   audited internal targets:', len(seen), '| external refs:', sorted(external))
