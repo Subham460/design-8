@@ -1,0 +1,13 @@
+# local tooling / environment
+.config/
+sample_data/
+node_modules/
+.venv/
+__pycache__/
+*.log
+
+# QA artefacts (node deps, screenshots, generated PDFs during testing)
+qa/node_modules/
+qa/out/
+qa/screens/
+qa/qa-results.json
